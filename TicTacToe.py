@@ -9,12 +9,10 @@
 # Second version will have a computer to play against
 # Third version will have a graphical interface (tkinter)
 
+import random
+
 #GameType will define what game of ticTacToe you are playing, 1 is 2 player, 2 is easy, 3 is medium and 4 is hard
 gameType = 1
-
-GameBoard = [["[ ]", "[ ]", "[ ]"], ["[ ]", "[ ]", "[ ]"], ["[ ]", "[ ]", "[ ]"]]
-InfoBoard = [["[1]", "[2]", "[3]"], ["[4]", "[5]", "[6]"], ["[7]", "[8]", "[9]"]]
-
 
 #tilePlacer() is a function that will replace the selected empty space with the symbol that is currently playing
 
@@ -31,8 +29,8 @@ def tilePlacer(symbol):
         if space > 9 or space < 1:
             space = int(input("Not a number between 1-9, try again: "))
 
-        elif GameBoard[row][column] == "[ ]":
-            GameBoard[row][column] = GameBoard[row][column].replace(" ", symbol)
+        elif gameBoard[row][column] == "[ ]":
+            gameBoard[row][column] = gameBoard[row][column].replace(" ", symbol)
             correctPlacement = True
 
         else:
@@ -48,9 +46,9 @@ def winCheck():
         count = 0
 
         for j in range(3):
-            if GameBoard[i][j] == "[X]":
+            if gameBoard[i][j] == "[X]":
                 count += 1
-            elif GameBoard[i][j] == "[O]":
+            elif gameBoard[i][j] == "[O]":
                 count -= 1
             else:
                 pass
@@ -67,9 +65,9 @@ def winCheck():
         count = 0 
 
         for j in range(3):
-            if GameBoard[j][i] == "[X]":
+            if gameBoard[j][i] == "[X]":
                 count += 1
-            elif GameBoard[j][i] == "[O]":
+            elif gameBoard[j][i] == "[O]":
                 count -= 1
             else:
                 pass
@@ -83,9 +81,9 @@ def winCheck():
     #\
     count = 0 
     for i in range(3):
-        if GameBoard[i][i] == "[X]":
+        if gameBoard[i][i] == "[X]":
             count += 1
-        elif GameBoard[i][i] == "[O]":
+        elif gameBoard[i][i] == "[O]":
             count -= 1
         else:
             pass
@@ -99,9 +97,9 @@ def winCheck():
     count = 0
 
     for i in range(3):
-        if GameBoard[i][2-i] == "[X]":
+        if gameBoard[i][2-i] == "[X]":
             count += 1
-        elif GameBoard[i][2-i] == "[O]":
+        elif gameBoard[i][2-i] == "[O]":
             count -= 1
         else:
             pass
@@ -121,11 +119,11 @@ def TwoPlayerGame():
     GamePlaying = True
 
     while decidingPlayer:
-        temp = input("Noughts or Crosses first? (o/x)") 
-        if temp == "o":
+        decision = input("Noughts or Crosses first? (o/x)") 
+        if decision == "o":
             XO = 1
             decidingPlayer = False
-        elif temp == "x":
+        elif decision == "x":
             XO = 0
             decidingPlayer = False
         else:
@@ -136,9 +134,9 @@ def TwoPlayerGame():
     print (InfoBoard[1])
     print (InfoBoard[2])
     print ("")
-    print (GameBoard[0])
-    print (GameBoard[1])
-    print (GameBoard[2])
+    print (gameBoard[0])
+    print (gameBoard[1])
+    print (gameBoard[2])
     print ("")
     
     while GamePlaying:
@@ -153,9 +151,9 @@ def TwoPlayerGame():
 
         tilePlacer(symbol)
 
-        print (GameBoard[0])
-        print (GameBoard[1])
-        print (GameBoard[2])
+        print (gameBoard[0])
+        print (gameBoard[1])
+        print (gameBoard[2])
 
         winLose = winCheck()
 
@@ -171,20 +169,126 @@ def TwoPlayerGame():
             print ("Draw!")
             GamePlaying = False
 
+#One player games will all use the same function for the start, but the different difficulties will have seperate functions for inputting
+
+def OnePlayerGame(difficulty):
+
+    decidingStart = True
+
+#noughts will always go first, playerOrBot will determine who's turn it is (even being player's turn and odd being the computer's), the start of which is decided by coinflip.
+
+    if random.randrange(0,2) == 0:
+        coin = "h"
+    else:
+        coin = "t"
+
+    while decidingStart:
+
+        decision = input("Heads or Tails?(h/t)") 
+        if decision == "h" or decision == "t":
+            if decision == coin:
+                playerOrBot = 0
+                decidingStart = False
+            else:
+                playerOrBot = 1
+                decidingStart = False
+        else:
+            print("Incorrect input.")
+
+#difficulty 2 is easy, difficulty 3 is medium and difficulty 4 is hard
+
+    if difficulty == 2:
+        EasyBot(playerOrBot)
+    elif difficulty == 3:
+        pass
+    elif difficulty == 4:
+        pass
+
+def EasyBot(startingTurn):
+
+    playerOrBot = startingTurn
+    XO = 0
+    turn = 1
+    gamePlaying = True
+
+    if playerOrBot == 0:
+        print("Player start.")
+    else:
+        print("Computer start.")
+
+    print (InfoBoard[0])
+    print (InfoBoard[1])
+    print (InfoBoard[2])
+    print ("")
+    print (gameBoard[0])
+    print (gameBoard[1])
+    print (gameBoard[2])
+    print ("")
+
+    while gamePlaying == True:
+
+        if XO % 2 == 1:
+            symbol = "X"
+        else:
+            symbol = "O"
+#computer will count how many empty spaces there are on the board, pick a number in that range, and place its input in that gap.
+        if playerOrBot % 2 == 1:
+            print("Computer turn.")
+
+            emptySpaces = []
+
+            for space in range(9):
+                        row = int((space + 2) / 3 - 1)
+                        column = (space - 1) % 3
+
+                        if gameBoard[row][column] == "[ ]":
+                            emptySpaces.append(space)
+
+            selectedSpace = emptySpaces[random.randrange(0, len(emptySpaces))]
+            gameBoard[int((selectedSpace + 2) / 3 - 1)][(selectedSpace - 1) % 3] = gameBoard[row][column].replace(" ", symbol)
+
+        else:
+            print("Player turn.")
+            tilePlacer(symbol)
+
+        print (gameBoard[0])
+        print (gameBoard[1])
+        print (gameBoard[2])
+        
+        winLose = winCheck()
+
+        if winLose == 1:
+            print("Crosses win!")
+            gamePlaying = False
+
+        elif winLose == -1:
+            print("Noughts win!")
+            gamePlaying = False
+
+        elif turn == 9:
+            print ("Draw!")
+            gamePlaying = False
+
+        XO += 1
+        turn += 1
+        playerOrBot += 1
     
 while gameType > 0:
     gameType = int(input("""What would you like to play?
     0 - Exit
     1 - 2 Players
     2 - Easy
-    3 - Medium
-    4 - Hard
+    3 - Medium (not implemented)
+    4 - Hard (not implemented)
     """))
+
+    gameBoard = [["[ ]", "[ ]", "[ ]"], ["[ ]", "[ ]", "[ ]"], ["[ ]", "[ ]", "[ ]"]]
+    InfoBoard = [["[1]", "[2]", "[3]"], ["[4]", "[5]", "[6]"], ["[7]", "[8]", "[9]"]]
 
     if gameType == 1:
         TwoPlayerGame()
     elif gameType == 2:
-        pass
+        OnePlayerGame(2)
     elif gameType == 3:
         pass
     elif gameType == 4:
