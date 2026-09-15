@@ -14,12 +14,14 @@ import random
 #GameType will define what game of ticTacToe you are playing, 1 is 2 player, 2 is easy, 3 is medium and 4 is hard
 gameType = 1
 
-#tilePlacer() is a function that will replace the selected empty space with the symbol that is currently playing
+#tilePlacer() is a function that will replace the selected empty space with the symbol that is currently playing, it is only used during a players turn
 
 def tilePlacer(symbol):
 
     correctPlacement = False
     space = int(input("Where would you like to play? (" + symbol + ") "))
+
+    #placement is limited to an "empty" tile and and only be integer values 1-9, then replaces the tile with the current player's symbol
 
     while not correctPlacement :
         
@@ -111,7 +113,7 @@ def winCheck():
 
     return 0
             
-
+#This function just alternates the symbol being played because both players use the same console to control their placement choice
 def TwoPlayerGame():
 
     decidingPlayer = True
@@ -143,7 +145,7 @@ def TwoPlayerGame():
 
         turn += 1
         XO += 1
-
+        #XO alternates the player symbol by switching between even and odd values (incrementing by 1 every turn), with odds being X and evens being O
         if XO % 2 == 1:
             symbol = "X"
         else:
@@ -155,6 +157,8 @@ def TwoPlayerGame():
         print (gameBoard[1])
         print (gameBoard[2])
 
+        #wins/draws are checked at the end of every turn to end the game immediately if detected
+        
         winLose = winCheck()
 
         if winLose == 1:
@@ -169,7 +173,7 @@ def TwoPlayerGame():
             print ("Draw!")
             GamePlaying = False
 
-#One player games will all use the same function for the start, but the different difficulties will have seperate functions for inputting
+#Every bot difficulty will be run using the OnePlayerGame function which determines whose turn it is, then it calls the appropriate botLogic function every time it is the computer's turn
 
 def OnePlayerGame(difficulty):
 
@@ -195,18 +199,6 @@ def OnePlayerGame(difficulty):
         else:
             print("Incorrect input.")
 
-#difficulty 2 is easy, difficulty 3 is medium and difficulty 4 is hard
-
-    if difficulty == 2:
-        EasyBot(playerOrBot)
-    elif difficulty == 3:
-        pass
-    elif difficulty == 4:
-        pass
-
-def EasyBot(startingTurn):
-
-    playerOrBot = startingTurn
     XO = 0
     turn = 1
     gamePlaying = True
@@ -226,26 +218,20 @@ def EasyBot(startingTurn):
     print ("")
 
     while gamePlaying == True:
-
+        #alternating symbols
         if XO % 2 == 1:
             symbol = "X"
         else:
             symbol = "O"
-#computer will count how many empty spaces there are on the board, pick a number in that range, and place its input in that gap.
+
         if playerOrBot % 2 == 1:
-            print("Computer turn.")
-
-            emptySpaces = []
-
-            for space in range(9):
-                        row = int((space + 2) / 3 - 1)
-                        column = (space - 1) % 3
-
-                        if gameBoard[row][column] == "[ ]":
-                            emptySpaces.append(space)
-
-            selectedSpace = emptySpaces[random.randrange(0, len(emptySpaces))]
-            gameBoard[int((selectedSpace + 2) / 3 - 1)][(selectedSpace - 1) % 3] = gameBoard[row][column].replace(" ", symbol)
+            print ("Computer Turn.")
+            if difficulty == 2:
+               EasyBotLogic(symbol)
+            elif difficulty == 3:
+                pass
+            elif difficulty == 4:
+                pass
 
         else:
             print("Player turn.")
@@ -272,7 +258,25 @@ def EasyBot(startingTurn):
         XO += 1
         turn += 1
         playerOrBot += 1
-    
+
+
+# EasyBotLogic first searches through every tile in the board, and notes the positions of each empty tile in the emptySpaces array
+# then picks a random listed position and places its symbol there
+def EasyBotLogic(symbol):
+    emptySpaces = []
+
+    for space in range(9):
+        row = int((space + 2) / 3 - 1)
+        column = (space - 1) % 3
+
+        if gameBoard[row][column] == "[ ]":
+            emptySpaces.append(space)
+
+    selectedSpace = emptySpaces[random.randrange(0, len(emptySpaces))]
+    gameBoard[int((selectedSpace + 2) / 3 - 1)][(selectedSpace - 1) % 3] = gameBoard[row][column].replace(" ", symbol)
+
+
+#the whole program is run on this while loop which loops until the user selects the exit option
 while gameType > 0:
     gameType = int(input("""What would you like to play?
     0 - Exit
